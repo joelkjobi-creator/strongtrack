@@ -1,157 +1,87 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 
-// ============================================================================
-// 1. INLINE SVG ICONS (Zero external dependencies)
-// ============================================================================
-const Ic = ({ d, className = 'w-5 h-5', fill = 'none', sw = 2 }) => (
-  <svg viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" className={className}>
-    {Array.isArray(d) ? d.map((p, i) => <path key={i} d={p} />) : <path d={d} />}
-  </svg>
-);
-const I = {
-  User: (p) => <Ic {...p} d={['M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2', 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z']} />,
-  History: (p) => <Ic {...p} d={['M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8', 'M3 3v5h5', 'M12 7v5l4 2']} />,
-  Plus: (p) => <Ic {...p} d={['M12 5v14', 'M5 12h14']} />,
-  Dumbbell: (p) => <Ic {...p} d={['M6.5 6.5l11 11', 'M21 21l-1-1', 'M3 3l1 1', 'M18 22l4-4', 'M2 6l4-4', 'M3 10l7-7', 'M14 21l7-7']} />,
-  Scale: (p) => <Ic {...p} d={['M16 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1z', 'M2 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1z', 'M7 21h10', 'M12 3v18']} />,
-  Play: (p) => <Ic {...p} fill="currentColor" d="M6 4l14 8-14 8V4z" />,
-  Pause: (p) => <Ic {...p} d={['M6 4h4v16H6z', 'M14 4h4v16h-4z']} />,
-  Check: (p) => <Ic {...p} sw={2.8} d="M20 6L9 17l-5-5" />,
-  X: (p) => <Ic {...p} d={['M18 6L6 18', 'M6 6l12 12']} />,
-  Clock: (p) => <Ic {...p} d={['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M12 6v6l4 2']} />,
-  Trash: (p) => <Ic {...p} d={['M3 6h18', 'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2']} />,
-  Search: (p) => <Ic {...p} d={['M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', 'M21 21l-4.35-4.35']} />,
-  Cube: (p) => <Ic {...p} d={['M12 2l9 5v10l-9 5-9-5V7l9-5z', 'M12 22V12', 'M12 12l9-5', 'M12 12L3 7']} />,
-  Sun: (p) => <Ic {...p} d={['M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M12 2v2', 'M12 20v2', 'M2 12h2', 'M20 12h2']} />,
-  Moon: (p) => <Ic {...p} d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />,
-  ChevDown: (p) => <Ic {...p} d="M6 9l6 6 6-6" />,
-  Dots: (p) => <Ic {...p} d={['M12 12h.01', 'M19 12h.01', 'M5 12h.01']} sw={3} />,
-  Trophy: (p) => <Ic {...p} d={['M6 9H4.5a2.5 2.5 0 0 1 0-5H6', 'M18 9h1.5a2.5 2.5 0 0 0 0-5H18', 'M4 22h16', 'M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22', 'M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22', 'M18 2H6v7a6 6 0 0 0 12 0V2Z']} />,
-  Flame: (p) => <Ic {...p} d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />,
-  ZoomIn: (p) => <Ic {...p} d={['M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', 'M21 21l-4.35-4.35', 'M11 8v6', 'M8 11h6']} />,
-  ZoomOut: (p) => <Ic {...p} d={['M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', 'M21 21l-4.35-4.35', 'M8 11h6']} />,
-  Reset: (p) => <Ic {...p} d={['M3 12a9 9 0 1 0 3-6.7L3 8', 'M3 3v5h5']} />,
-};
+const STORAGE_KEY = 'strongtrack_v7_prod';
 
-// ============================================================================
-// 2. DATA, 15 BIOMECHANICAL 3D RIGS & 82 EXERCISES
-// ============================================================================
-const STORAGE_KEY = 'strongtrack_v1_launch';
-const GROUPS = ['All', 'Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Legs', 'Core', 'Full Body', 'Cardio'];
-
-const RIGS = {
-  benchPress: {
-    equip: 'flat_bench_bar', primary: ['chest'], secondary: ['triceps', 'delts'],
-    cues: ['Retract shoulder blades firmly into bench', 'Lower bar with control to mid-chest', 'Keep elbows ~45° tucked and drive feet into floor'],
-    mistakes: ['Bouncing bar off chest', 'Flaring elbows to 90°', 'Lifting hips off bench'],
-  },
-  inclinePress: {
-    equip: 'incline_bench_db', primary: ['chest', 'delts'], secondary: ['triceps'],
-    cues: ['Set bench to 30–45° incline', 'Lower weights toward upper chest with control', 'Press smoothly without locking elbows harshly'],
-    mistakes: ['Excessive lower-back arch', 'Dropping elbows too low behind torso'],
-  },
-  dumbbellFly: {
-    equip: 'flat_bench_db', primary: ['chest'], secondary: ['delts'],
-    cues: ['Maintain a soft, fixed bend in elbows', 'Open arms wide until deep pec stretch', 'Squeeze dumbbells together in a hugging arc'],
-    mistakes: ['Straightening arms completely', 'Over-stretching shoulder joint'],
-  },
-  squat: {
-    equip: 'barbell', primary: ['quads', 'glutes'], secondary: ['hamstrings', 'abs'],
-    cues: ['Brace core 360° before descending', 'Sit hips back & down, tracking knees over toes', 'Drive through mid-foot to tall lockout'],
-    mistakes: ['Knees caving inward', 'Heels lifting off floor', 'Rounding lower back at bottom'],
-  },
-  lunge: {
-    equip: 'dumbbells', primary: ['quads', 'glutes'], secondary: ['hamstrings', 'abs'],
-    cues: ['Keep front foot flat and planted', 'Drop back knee smoothly toward floor', 'Drive up through front heel with tall torso'],
-    mistakes: ['Front knee collapsing inward', 'Leaning torso too far forward'],
-  },
-  deadlift: {
-    equip: 'barbell', primary: ['hamstrings', 'glutes', 'back'], secondary: ['quads'],
-    cues: ['Keep bar close to shins & thighs', 'Lock lats down with a neutral spine', 'Hinge hips back, then drive hips through at top'],
-    mistakes: ['Rounding lower back', 'Jerking bar off floor', 'Hyperextending spine at lockout'],
-  },
-  hipThrust: {
-    equip: 'flat_bench_bar', primary: ['glutes'], secondary: ['hamstrings', 'quads'],
-    cues: ['Rest upper back firmly on bench edge', 'Keep shins vertical at top of lift', 'Tuck chin and squeeze glutes hard at lockout'],
-    mistakes: ['Overarching lower back', 'Pushing through toes instead of heels'],
-  },
-  overheadPress: {
-    equip: 'barbell', primary: ['delts'], secondary: ['triceps', 'abs'],
-    cues: ['Brace abs & squeeze glutes tight', 'Press bar vertically past chin', 'Push head slightly through at lockout'],
-    mistakes: ['Excessive lower back arch', 'Flaring elbows behind bar'],
-  },
-  lateralRaise: {
-    equip: 'dumbbells', primary: ['delts'], secondary: ['back'],
-    cues: ['Lead with elbows in slight forward plane', 'Raise arms to shoulder height', 'Lower slowly under constant tension'],
-    mistakes: ['Swinging torso for momentum', 'Shrugging traps toward ears'],
-  },
-  pullUp: {
-    equip: 'pullup_bar', primary: ['back'], secondary: ['biceps'],
-    cues: ['Depress shoulder blades before bending elbows', 'Drive elbows down toward ribs', 'Lower to full overhead lat stretch'],
-    mistakes: ['Swinging legs for momentum', 'Cutting bottom stretch short'],
-  },
-  row: {
-    equip: 'barbell', primary: ['back'], secondary: ['biceps', 'delts'],
-    cues: ['Hold flat, braced torso hinge', 'Pull elbows back toward hips', 'Squeeze shoulder blades together at top'],
-    mistakes: ['Heaving with lower back', 'Shrugging shoulders up'],
-  },
-  curl: {
-    equip: 'dumbbells', primary: ['biceps'], secondary: ['delts'],
-    cues: ['Keep elbows pinned softly by ribs', 'Curl smoothly without torso swing', 'Control 2–3s lowering phase'],
-    mistakes: ['Swinging hips for momentum', 'Partial range of motion'],
-  },
-  tricepExt: {
-    equip: 'cable', primary: ['triceps'], secondary: ['abs'],
-    cues: ['Lock upper arms stationary at sides', 'Extend forearms to crisp lockout', 'Control return without shrugging'],
-    mistakes: ['Flaring elbows outward', 'Leaning body weight on handle'],
-  },
-  dip: {
-    equip: 'dip_bars', primary: ['triceps', 'chest'], secondary: ['delts'],
-    cues: ['Keep shoulders packed down away from ears', 'Lower until upper arms reach parallel', 'Press to strong lockout'],
-    mistakes: ['Rolling shoulders forward at bottom', 'Swinging legs'],
-  },
-  plank: {
-    equip: 'none', primary: ['abs'], secondary: ['glutes', 'delts'],
-    cues: ['Straight line from head to heels', 'Tuck pelvis & squeeze glutes', 'Breathe steadily while bracing core'],
-    mistakes: ['Hips sagging toward floor', 'Piking hips too high'],
-  },
-  calfRaise: {
-    equip: 'kettlebell', primary: ['calves'], secondary: ['quads'],
-    cues: ['Pause 1s at full bottom stretch', 'Drive up high onto balls of feet', 'Hold peak contraction briefly'],
-    mistakes: ['Bouncing rapidly', 'Bending knees excessively'],
-  },
-};
-
-const slug = (s) => 'ex-' + s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const RAW_EX = [
-  ['Barbell Bench Press', 'Chest', 'Barbell', 'benchPress'],
-  ['Incline Barbell Press', 'Chest', 'Barbell', 'inclinePress'],
-  ['Decline Barbell Press', 'Chest', 'Barbell', 'benchPress'],
-  ['Dumbbell Bench Press', 'Chest', 'Dumbbell', 'benchPress'],
-  ['Incline Dumbbell Press', 'Chest', 'Dumbbell', 'inclinePress'],
-  ['Dumbbell Chest Fly', 'Chest', 'Dumbbell', 'dumbbellFly'],
-  ['Incline Dumbbell Fly', 'Chest', 'Dumbbell', 'dumbbellFly'],
-  ['Cable Crossover', 'Chest', 'Cable', 'dumbbellFly'],
-  ['Pec Deck Machine', 'Chest', 'Machine', 'dumbbellFly'],
-  ['Chest Press Machine', 'Chest', 'Machine', 'benchPress'],
-  ['Push-Up', 'Chest', 'Bodyweight', 'plank'],
-  ['Deadlift (Barbell)', 'Back', 'Barbell', 'deadlift'],
-  ['Sumo Deadlift', 'Back', 'Barbell', 'deadlift'],
-  ['Pull-Up', 'Back', 'Bodyweight', 'pullUp'],
-  ['Chin-Up', 'Back', 'Bodyweight', 'pullUp'],
-  ['Lat Pulldown', 'Back', 'Cable', 'pullUp'],
-  ['Close-Grip Pulldown', 'Back', 'Cable', 'pullUp'],
-  ['Barbell Bent-Over Row', 'Back', 'Barbell', 'row'],
-  ['Pendlay Row', 'Back', 'Barbell', 'row'],
-  ['Dumbbell Single-Arm Row', 'Back', 'Dumbbell', 'row'],
-  ['Seated Cable Row', 'Back', 'Cable', 'row'],
-  ['Face Pull', 'Back', 'Cable', 'lateralRaise'],
-  ['Overhead Press (Barbell)', 'Shoulders', 'Barbell', 'overheadPress'],
-  ['Dumbbell Shoulder Press', 'Shoulders', 'Dumbbell', 'overheadPress'],
-  ['Arnold Press', 'Shoulders', 'Dumbbell', 'overheadPress'],
-  ['Machine Shoulder Press', 'Shoulders', 'Machine', 'overheadPress'],
-  ['Dumbbell Lateral Raise', 'Shoulders', 'Dumbbell', 'lateralRaise'],
-  ['Cable Lateral Raise', 'Shoulders', 'Cable', 'lateralRaise'],
+// Compact 72-exercise database: [id, name, category, equipment, rig, primary, secondary, cues, mistakes]
+const RAW_EXERCISES = [
+  // CHEST
+  ['bench_bar', 'Bench Press (Barbell)', 'Chest', 'Barbell', 'bench', ['Chest'], ['Front Delts', 'Triceps'], ['Retract shoulder blades into bench', 'Lower bar to mid-chest with 45° elbows', 'Drive feet into floor and press smoothly'], ['Flaring elbows to 90°', 'Bouncing bar off sternum']],
+  ['inc_bench_bar', 'Incline Bench Press (Barbell)', 'Chest', 'Barbell', 'incline', ['Upper Chest'], ['Front Delts', 'Triceps'], ['Set bench to 30° incline', 'Touch bar to upper chest below collarbone', 'Lock out softly without losing shoulder retraction'], ['Bench angle too steep (45°+)', 'Lifting hips off bench']],
+  ['bench_db', 'Bench Press (Dumbbell)', 'Chest', 'Dumbbell', 'bench_db', ['Chest'], ['Front Delts', 'Triceps'], ['Keep dumbbells aligned over mid-chest', 'Lower to deep stretch with slight wrist angle', 'Press in a gentle arc without clanging bells'], ['Dropping elbows too low with shrugged shoulders', 'Rushing the eccentric']],
+  ['inc_db', 'Incline Bench Press (Dumbbell)', 'Chest', 'Dumbbell', 'incline_db', ['Upper Chest'], ['Front Delts', 'Triceps'], ['Keep chest proud on 30° bench', 'Control descent for 2–3 seconds', 'Squeeze upper pecs at top'], ['Over-arching lower back', 'Bouncing out of bottom']],
+  ['chest_fly_db', 'Dumbbell Fly', 'Chest', 'Dumbbell', 'fly', ['Chest'], ['Front Delts'], ['Maintain a soft 15° bend in elbows', 'Open arms wide until chest stretches', 'Hug an imaginary tree to bring bells together'], ['Turning fly into a press', 'Over-stretching shoulder joint']],
+  ['cable_fly', 'Cable Crossover', 'Chest', 'Cable', 'fly', ['Chest'], ['Front Delts'], ['Step forward into a stable split stance', 'Sweep hands together in front of lower chest', 'Pause 1 second at full contraction'], ['Swinging torso for momentum', 'Bending elbows excessively']],
+  ['chest_dip', 'Chest Dip', 'Chest', 'Bodyweight', 'dip', ['Chest', 'Triceps'], ['Front Delts'], ['Lean torso forward ~25°', 'Lower until shoulders dip slightly below elbows', 'Press up while keeping chest angled forward'], ['Shrugging shoulders toward ears', 'Half-reps']],
+  ['pushup', 'Push-Up', 'Chest', 'Bodyweight', 'bench_db', ['Chest'], ['Triceps', 'Core'], ['Keep rigid plank line from head to heels', 'Lower chest just above floor', 'Drive hands through ground'], ['Sagging hips', 'Flaring elbows wide']],
+  ['pec_deck', 'Pec Deck Machine', 'Chest', 'Machine', 'fly', ['Chest'], ['Front Delts'], ['Adjust seat so handles align with mid-chest', 'Keep shoulder blades pinned back', 'Squeeze inner pecs at midline'], ['Rolling shoulders forward at finish', 'Using jerky momentum']],
+  // BACK
+  ['pullup', 'Pull-Up', 'Back', 'Bodyweight', 'pullup', ['Lats', 'Upper Back'], ['Biceps', 'Forearms'], ['Start from a controlled dead hang', 'Drive elbows down toward ribs', 'Pull chin clearly over bar'], ['Kipping with legs', 'Stopping halfway down']],
+  ['chinup', 'Chin-Up', 'Back', 'Bodyweight', 'pullup', ['Lats', 'Biceps'], ['Upper Back'], ['Grip shoulder-width with palms facing you', 'Keep chest lifted toward bar', 'Lower smoothly to full extension'], ['Rounding shoulders at top', 'Swinging knees']],
+  ['lat_pulldown', 'Lat Pulldown (Cable)', 'Back', 'Cable', 'pullup', ['Lats'], ['Biceps', 'Upper Back'], ['Lock thighs firmly under pad', 'Lean back slightly (~15°) and pull bar to upper chest', 'Control the bar back up to a full lat stretch'], ['Leaning back 45° to row the weight', 'Pulling behind neck']],
+  ['bar_row', 'Bent Over Row (Barbell)', 'Back', 'Barbell', 'row', ['Upper Back', 'Lats'], ['Biceps', 'Lower Back'], ['Hinge hips to ~45° torso angle with flat back', 'Pull bar toward lower ribs/navel', 'Pause briefly and lower with control'], ['Standing too upright', 'Heaving weight with lower back']],
+  ['db_row', 'Single-Arm Dumbbell Row', 'Back', 'Dumbbell', 'row', ['Lats', 'Upper Back'], ['Biceps'], ['Brace non-working hand on bench', 'Pull dumbbell back toward hip pocket', 'Avoid rotating torso excessively'], ['Pulling straight up to shoulder', 'Rounding upper spine']],
+  ['cable_row', 'Seated Cable Row', 'Back', 'Cable', 'row', ['Upper Back', 'Lats'], ['Biceps'], ['Sit tall with slight knee bend', 'Pull handle to lower sternum, squeezing shoulder blades', 'Reach forward slightly on return without rounding lumbar'], ['Swinging torso backward and forward', 'Shrugging traps']],
+  ['tbar_row', 'T-Bar Row', 'Back', 'Barbell', 'row', ['Upper Back', 'Lats'], ['Biceps', 'Lower Back'], ['Hinge firmly at hips with braced core', 'Drive elbows tight past torso', 'Hold top squeeze for 1 beat'], ['Using excessive body English', 'Rounding lower back']],
+  ['face_pull', 'Face Pull (Cable)', 'Back', 'Cable', 'rear_delt', ['Rear Delts', 'Upper Back'], ['Rotator Cuff'], ['Pull rope toward forehead while pulling handles apart', 'Externally rotate wrists so knuckles point back', 'Hold peak contraction'], ['Using too much weight and leaning back', 'Pulling to chest instead of face']],
+  ['straight_arm_pd', 'Straight-Arm Pulldown', 'Back', 'Cable', 'pullup', ['Lats'], ['Triceps', 'Core'], ['Hinge slightly with soft locked elbows', 'Sweep bar down in an arc to thighs', 'Control return until arms are overhead'], ['Bending elbows into a tricep pushdown', 'Arching lower back']],
+  // SHOULDERS
+  ['ohp_bar', 'Overhead Press (Barbell)', 'Shoulders', 'Barbell', 'ohp', ['Front Delts', 'Side Delts'], ['Triceps', 'Core'], ['Brace glutes and abs hard', 'Press bar vertically past face and push head through', 'Lock out directly over midfoot'], ['Excessive lower-back hyperextension', 'Pressing bar forward instead of straight up']],
+  ['ohp_db', 'Shoulder Press (Dumbbell)', 'Shoulders', 'Dumbbell', 'ohp_db', ['Front Delts', 'Side Delts'], ['Triceps'], ['Keep elbows slightly forward (~30° scapular plane)', 'Press smoothly overhead without banging bells', 'Lower to ear level'], ['Flaring elbows straight out to sides', 'Arching off backrest']],
+  ['arnold_press', 'Arnold Press (Dumbbell)', 'Shoulders', 'Dumbbell', 'ohp_db', ['Front Delts', 'Side Delts'], ['Triceps'], ['Start with palms facing you at chin height', 'Rotate palms outward smoothly as you press up', 'Reverse rotation on descent'], ['Rushing the rotation', 'Using momentum from legs']],
+  ['lat_raise', 'Lateral Raise (Dumbbell)', 'Shoulders', 'Dumbbell', 'lat_raise', ['Side Delts'], ['Upper Traps'], ['Raise arms in slight forward plane (20–30°)', 'Lead with elbows to shoulder height', 'Lower slowly for 2–3 seconds'], ['Swinging torso', 'Shrugging traps above shoulders']],
+  ['cable_lat_raise', 'Lateral Raise (Cable)', 'Shoulders', 'Cable', 'lat_raise', ['Side Delts'], ['Upper Traps'], ['Set pulley at wrist height', 'Sweep arm smoothly out to shoulder level', 'Keep constant tension at the bottom'], ['Jerking out of bottom', 'Leaning too far away']],
+  ['rear_delt_fly', 'Rear Delt Fly (Dumbbell)', 'Shoulders', 'Dumbbell', 'rear_delt', ['Rear Delts'], ['Upper Back'], ['Hinge torso nearly parallel to floor', 'Sweep dumbbells wide with soft elbows', 'Focus on rear shoulder contraction'], ['Squeezing shoulder blades together too early', 'Bobbing torso']],
+  ['upright_row', 'Upright Row (Barbell)', 'Shoulders', 'Barbell', 'row', ['Side Delts', 'Upper Traps'], ['Biceps'], ['Use a shoulder-width or wider grip', 'Lead with elbows up to chest height', 'Lower smoothly'], ['Narrow grip causing wrist/shoulder impingement', 'Pulling too high']],
+  ['shrug_db', 'Dumbbell Shrug', 'Shoulders', 'Dumbbell', 'deadlift', ['Upper Traps'], ['Forearms'], ['Elevate shoulders straight up toward ears', 'Pause 1 second at top', 'Lower completely'], ['Rolling shoulders in circles', 'Bending elbows']],
+  // BICEPS
+  ['curl_bar', 'Bicep Curl (Barbell)', 'Biceps', 'Barbell', 'curl', ['Biceps'], ['Forearms'], ['Pin elbows near ribcage', 'Curl bar up without swinging hips', 'Control full 2-second lowering'], ['Swinging lower back', 'Cutting bottom range short']],
+  ['curl_ez', 'EZ-Bar Curl', 'Biceps', 'Barbell', 'curl', ['Biceps'], ['Forearms'], ['Grip angled handles comfortably', 'Keep upper arms stationary', 'Squeeze hard at top'], ['Driving elbows forward too early', 'Dropping bar rapidly']],
+  ['curl_db', 'Bicep Curl (Dumbbell)', 'Biceps', 'Dumbbell', 'curl', ['Biceps'], ['Forearms'], ['Supinate wrist (pinky up) as you curl', 'Keep elbows tucked at sides', 'Extend arms nearly straight at bottom'], ['Using shoulder momentum', 'Shrugging traps']],
+  ['hammer_curl', 'Hammer Curl (Dumbbell)', 'Biceps', 'Dumbbell', 'curl', ['Biceps', 'Forearms'], ['Brachialis'], ['Maintain neutral palms-facing-in grip', 'Curl toward front shoulder', 'Control descent'], ['Swinging elbows backward', 'Rushing reps']],
+  ['incline_curl', 'Incline Dumbbell Curl', 'Biceps', 'Dumbbell', 'curl', ['Biceps'], ['Forearms'], ['Set bench to 45° and let arms hang vertically behind torso', 'Keep elbows fixed back while curling', 'Feel deep long-head stretch at bottom'], ['Bringing elbows forward', 'Lifting head off bench']],
+  ['preacher_curl', 'Preacher Curl', 'Biceps', 'Barbell', 'curl', ['Biceps'], ['Forearms'], ['Rest armpits snugly over pad top', 'Lower under control without snapping elbow', 'Curl smoothly to peak tension'], ['Lifting elbows off pad', 'Dropping weight fast at bottom']],
+  ['cable_curl', 'Cable Bicep Curl', 'Biceps', 'Cable', 'curl', ['Biceps'], ['Forearms'], ['Stand tall a step back from low pulley', 'Keep elbows glued to ribs', 'Squeeze at top under constant tension'], ['Leaning backward', 'Letting stack slam']],
+  // TRICEPS
+  ['tri_pushdown', 'Tricep Pushdown (Cable)', 'Triceps', 'Cable', 'tricep', ['Triceps'], ['Forearms'], ['Lock elbows at sides with slight forward lean', 'Extend forearms fully down and lock out', 'Allow forearms to rise just past 90°'], ['Flaring elbows outward', 'Using bodyweight to push down']],
+  ['rope_pushdown', 'Rope Tricep Pushdown', 'Triceps', 'Cable', 'tricep', ['Triceps'], ['Forearms'], ['Keep elbows pinned to ribs', 'Spread rope ends apart at full extension', 'Control the return'], ['Swinging upper arms', 'Cutting lockout short']],
+  ['skullcrusher', 'Skullcrusher (EZ-Bar)', 'Triceps', 'Barbell', 'bench', ['Triceps'], ['Forearms'], ['Angle upper arms slightly back behind vertical', 'Lower bar smoothly toward forehead/crown', 'Extend back up keeping elbows steady'], ['Flaring elbows wide', 'Dropping elbows toward hips']],
+  ['oh_tri_ext', 'Overhead Tricep Extension', 'Triceps', 'Dumbbell', 'tricep', ['Triceps'], ['Core'], ['Keep elbows tucked close to ears', 'Lower weight behind head for deep stretch', 'Extend smoothly to lockout'], ['Arching lower back', 'Flaring elbows out wide']],
+  ['close_bench', 'Close-Grip Bench Press', 'Triceps', 'Barbell', 'bench', ['Triceps', 'Chest'], ['Front Delts'], ['Grip just inside shoulder width', 'Keep elbows tucked close to torso', 'Touch lower chest and drive up'], ['Gripping hands touching (strains wrists)', 'Flaring elbows']],
+  ['bench_dip', 'Tricep Dip (Parallel Bars)', 'Triceps', 'Bodyweight', 'dip', ['Triceps'], ['Chest', 'Front Delts'], ['Keep torso upright', 'Lower to 90° elbow bend', 'Press cleanly to lockout'], ['Going too deep with rolled shoulders', 'Swinging legs']],
+  // LEGS
+  ['squat_bar', 'Squat (Barbell)', 'Legs', 'Barbell', 'squat', ['Quads', 'Glutes'], ['Hamstrings', 'Core'], ['Brace core 360° before descending', 'Break at hips and knees simultaneously, knees tracking toes', 'Hit parallel or below and drive evenly through midfoot'], ['Knees caving inward', 'Heels lifting off floor']],
+  ['front_squat', 'Front Squat (Barbell)', 'Legs', 'Barbell', 'squat', ['Quads', 'Core'], ['Glutes', 'Upper Back'], ['Keep elbows driven high throughout', 'Stay upright as you descend deeply', 'Drive elbows up out of the hole'], ['Dropping elbows forward', 'Collapsing upper back']],
+  ['leg_press', 'Leg Press (Machine)', 'Legs', 'Machine', 'squat', ['Quads', 'Glutes'], ['Hamstrings'], ['Place feet shoulder-width on sled', 'Lower deeply while keeping lower back flat on pad', 'Press through full foot without snapping knees'], ['Lower back curling off pad', 'Hyperextending knees at top']],
+  ['bulgarian', 'Bulgarian Split Squat', 'Legs', 'Dumbbell', 'squat', ['Quads', 'Glutes'], ['Hamstrings', 'Core'], ['Place rear laces lightly on bench', 'Drop back knee straight down with slight forward torso lean', 'Drive through front midfoot'], ['Standing too narrow (tightrope balance)', 'Pushing off back foot']],
+  ['lunge_db', 'Walking Lunge (Dumbbell)', 'Legs', 'Dumbbell', 'squat', ['Quads', 'Glutes'], ['Hamstrings', 'Core'], ['Take controlled strides with upright chest', 'Gently kiss back knee toward floor', 'Drive up through front heel/midfoot'], ['Front knee caving inward', 'Short choppy steps']],
+  ['leg_ext', 'Leg Extension (Machine)', 'Legs', 'Machine', 'squat', ['Quads'], [], ['Align knee joint with machine pivot', 'Extend smoothly and hold 1 second at top', 'Lower under control'], ['Kicking weight up with momentum', 'Lifting hips off seat']],
+  ['deadlift', 'Deadlift (Barbell)', 'Legs', 'Barbell', 'deadlift', ['Hamstrings', 'Glutes', 'Lower Back'], ['Upper Back', 'Quads', 'Forearms'], ['Bar over midfoot, shins near bar', 'Pull slack out of bar and pack lats tight', 'Push floor away and lock hips cleanly'], ['Rounding lower back off floor', 'Hyperextending back at lockout']],
+  ['rdl_bar', 'Romanian Deadlift (Barbell)', 'Legs', 'Barbell', 'deadlift', ['Hamstrings', 'Glutes'], ['Lower Back'], ['Keep slight fixed bend in knees', 'Push hips straight back, shaving bar along thighs', 'Reverse once hips stop moving backward'], ['Squatting the weight down', 'Rounding lumbar spine']],
+  ['rdl_db', 'Romanian Deadlift (Dumbbell)', 'Legs', 'Dumbbell', 'deadlift', ['Hamstrings', 'Glutes'], ['Lower Back'], ['Hold dumbbells close to thighs', 'Hinge hips backward with flat back', 'Drive hips forward to squeeze glutes'], ['Letting dumbbells drift forward', 'Looking straight up']],
+  ['hip_thrust', 'Hip Thrust (Barbell)', 'Legs', 'Barbell', 'hip_thrust', ['Glutes'], ['Hamstrings', 'Core'], ['Rest lower shoulder blades on bench edge', 'Drive through heels until shins are vertical at top', 'Tuck chin and squeeze glutes hard'], ['Over-arching lower back', 'Feet too close or far']],
+  ['leg_curl_lying', 'Lying Leg Curl (Machine)', 'Legs', 'Machine', 'deadlift', ['Hamstrings'], ['Calves'], ['Press hips firmly into pad throughout', 'Curl pad fully toward glutes', 'Lower slowly for 3 seconds'], ['Lifting hips off bench', 'Jerking first few inches']],
+  ['leg_curl_seated', 'Seated Leg Curl (Machine)', 'Legs', 'Machine', 'deadlift', ['Hamstrings'], ['Calves'], ['Lock lap pad snugly over thighs', 'Drive heels smoothly under seat', 'Pause at peak squeeze'], ['Bouncing weight stack', 'Short range of motion']],
+  ['calf_stand', 'Standing Calf Raise', 'Legs', 'Machine', 'calf', ['Calves'], [], ['Drop heels to a full deep stretch at bottom', 'Pause 1 second at bottom to kill bounce', 'Drive high onto big toes and hold'], ['Bouncing rapidly', 'Bending knees']],
+  ['calf_seat', 'Seated Calf Raise', 'Legs', 'Machine', 'calf', ['Calves'], [], ['Pause in full stretch at bottom', 'Press smoothly to maximum height', 'Control every rep'], ['Rushing with Achilles bounce', 'Half reps']],
+  ['goblet_squat', 'Goblet Squat (Dumbbell)', 'Legs', 'Dumbbell', 'squat', ['Quads', 'Glutes'], ['Core'], ['Hold dumbbell vertically against chest', 'Sit between hips keeping elbows inside knees', 'Drive tall through midfoot'], ['Heels rising', 'Collapsing chest forward']],
+  ['hack_squat', 'Hack Squat (Machine)', 'Legs', 'Machine', 'squat', ['Quads'], ['Glutes'], ['Press back and head firmly into sled', 'Descend deeply with controlled tempo', 'Drive smoothly without locking knees hard'], ['Heels peeling off platform', 'Cutting depth high']],
+  // CORE
+  ['plank', 'Plank', 'Core', 'Bodyweight', 'plank', ['Core'], ['Glutes', 'Shoulders'], ['Squeeze glutes and tuck pelvis slightly', 'Pull elbows toward toes isometrically', 'Breathe steadily while holding rigid line'], ['Sagging hips', 'Piking hips high']],
+  ['hanging_leg', 'Hanging Leg Raise', 'Core', 'Bodyweight', 'leg_raise', ['Core'], ['Hip Flexors', 'Forearms'], ['Start still without swinging', 'Curl pelvis up toward ribs at top', 'Lower slowly with control'], ['Swinging legs with momentum', 'Only lifting legs without curling pelvis']],
+  ['cable_crunch', 'Cable Crunch', 'Core', 'Cable', 'row', ['Core'], [], ['Kneel facing stack with rope anchored by ears', 'Flex spine downward (ribs toward pelvis)', 'Keep hips stationary over knees'], ['Pulling with arms', 'Sitting hips back onto heels']],
+  ['ab_wheel', 'Ab Wheel Rollout', 'Core', 'Bodyweight', 'plank', ['Core'], ['Lats', 'Shoulders'], ['Tuck pelvis into hollow body before rolling', 'Extend only as far as lower back stays neutral', 'Pull back using abs and lats'], ['Arching lower back', 'Bending elbows']],
+  ['russian_twist', 'Russian Twist', 'Core', 'Bodyweight', 'leg_raise', ['Core'], ['Obliques'], ['Lean back slightly with braced spine', 'Rotate ribcage side to side deliberately', 'Control tempo'], ['Only swinging hands without rotating torso', 'Rounding lower back']],
+  ['dead_bug', 'Dead Bug', 'Core', 'Bodyweight', 'hip_thrust', ['Core'], [], ['Press lower back flat into floor', 'Extend opposite arm and leg slowly', 'Exhale on extension'], ['Letting lower back arch off floor', 'Moving too quickly']],
+  // FULL BODY & CARDIO
+  ['kb_swing', 'Kettlebell Swing', 'Full Body', 'Kettlebell', 'deadlift', ['Glutes', 'Hamstrings'], ['Core', 'Upper Back'], ['Hinge hips sharply (not a squat)', 'Snap hips forward explosively to float bell to chest height', 'Wait until arms hit ribs before hinging again'], ['Squatting the swing', 'Lifting bell with shoulders']],
+  ['clean_press', 'Clean & Press (Barbell)', 'Full Body', 'Barbell', 'ohp', ['Full Body', 'Shoulders'], ['Legs', 'Upper Back'], ['Drive explosively from hips to rack bar on front delts', 'Reset breath and brace core', 'Press cleanly overhead'], ['Curling the bar with arms', 'Hyperextending back']],
+  ['thruster', 'Barbell Thruster', 'Full Body', 'Barbell', 'squat', ['Quads', 'Shoulders'], ['Glutes', 'Triceps', 'Core'], ['Drop into full front squat', 'Use upward leg drive to launch bar overhead', 'Smoothly cycle back into next squat'], ['Pausing between squat and press', 'Elbows dropping in front rack']],
+  ['farmers_walk', 'Farmer’s Walk (Dumbbell)', 'Full Body', 'Dumbbell', 'deadlift', ['Forearms', 'Upper Traps'], ['Core', 'Legs'], ['Stand tall with packed shoulders', 'Take brisk, controlled steps without swaying', 'Keep core braced'], ['Slouching shoulders forward', 'Leaning side to side']],
+  ['burpee', 'Burpee', 'Full Body', 'Bodyweight', 'plank', ['Full Body'], ['Core', 'Legs', 'Chest'], ['Drop smoothly to crisp plank/push-up', 'Snap feet wide and flat under hips', 'Explode upward cleanly'], ['Sloppy sagging plank', 'Landing stiff-legged']],
+  ['treadmill', 'Treadmill Run / Incline Walk', 'Cardio', 'Machine', 'calf', ['Calves', 'Quads'], ['Glutes', 'Core'], ['Maintain tall posture without holding rails', 'Land softly under center of mass', 'Keep steady rhythmic breathing'], ['Holding handrails on incline', 'Overstriding']],
+  ['rower', 'Rowing Ergometer', 'Cardio', 'Machine', 'row', ['Upper Back', 'Legs'], ['Core', 'Biceps'], ['Drive sequence: Legs → Hips → Arms', 'Return sequence: Arms → Hips → Legs', 'Keep chain path horizontal'], ['Pulling with arms before legs finish', 'Hunching back']],
+  ['assault_bike', 'Air Bike / Stationary Bike', 'Cardio', 'Machine', 'squat', ['Quads', 'Calves'], ['Upper Body', 'Core'], ['Set seat height for slight knee bend at bottom', 'Maintain smooth circular cadence', 'Relax grip and shoulders'], ['Bouncing in saddle', 'Seat set too low']],
+  ['jump_rope', 'Jump Rope', 'Cardio', 'Bodyweight', 'calf', ['Calves'], ['Forearms', 'Core'], ['Ju', 'Cable', 'lateralRaise'],
   ['Dumbbell Front Raise', 'Shoulders', 'Dumbbell', 'lateralRaise'],
   ['Rear Delt Fly', 'Shoulders', 'Dumbbell', 'lateralRaise'],
   ['Barbell Upright Row', 'Shoulders', 'Barbell', 'row'],
