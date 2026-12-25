@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRefimport React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import CoachPanel from './CoachPanel.jsx';
 
 const STORAGE_KEY = 'strongtrack_v7_prod';
