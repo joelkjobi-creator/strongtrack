@@ -3094,6 +3094,7 @@ export default function App() {
         <ModalSheet title={inspectWorkout.name} onClose={() => setInspectWorkout(null)} T={T}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ fontSize: 12, color: T.muted }}>{fmtDateFull(inspectWorkout.date)} • {fmtDuration(inspectWorkout.durationSec)} • {Math.round(calcWorkoutVolume(inspectWorkout)).toLocaleString()} {state.unit}</div>
+            <CoachPanel workout={inspectWorkout} allWorkouts={state.workouts} exById={exById} unit={state.unit} T={T} autoRun={false} />
             {(inspectWorkout.exercises || []).map((ex, i) => (
               <div key={i} style={{ background: T.glassWell, borderRadius: 12, padding: 12 }}>
                 <div style={{ fontSize: 14, fontWeight: 800, color: T.accent, marginBottom: 6 }}>{exById[ex.exerciseId]?.name || ex.exerciseId}</div>
@@ -3105,6 +3106,8 @@ export default function App() {
                 ))}
               </div>
             ))}
+            
+            
             <button
               type="button"
               onClick={() => {
@@ -3151,6 +3154,7 @@ export default function App() {
                 ))}
               </div>
             )}
+            <CoachPanel workout={completedSummary.workout} allWorkouts={state.workouts} exById={exById} unit={state.unit} T={T} autoRun={true} />
             <button type="button" onClick={() => setCompletedSummary(null)} style={primaryBtn}>Done</button>
           </div>
         </ModalSheet>
